@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Накат · Веломастерская и клуб | Варвара Синицына</title>
+  <meta name="description" content="Учебный проект Варвары Синицыной. Калькулятор ремонта, дашборд мастерской, графика и тексты для велосипедного клуба.">
+  <meta name="theme-color" content="#22221f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='15' fill='%23ff5734'/%3E%3Cpath d='M6 23L12 7H17L11 23ZM14 23L20 7H25L19 23Z' fill='%2322221f'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --ink: #22221f;
+      --dim: #c3beb2;
+      --paper: #f7f0dd;
+      --hot: #ff5734;
+      --line: #ffffff33;
+      --rule: #27261d35;
+      --mono: "Courier New", monospace;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--ink); color: var(--paper); font: 1rem/1.45 Arial, "Liberation Sans", sans-serif }
+    h1, h2, h3, p, figure, fieldset { margin: 0 }
+    a { color: inherit; text-decoration: none }
+    a:hover, a:focus-visible { color: var(--hot) }
+    :focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
+    button, input { font: inherit; cursor: pointer }
+    svg { display: block; width: 100%; height: auto }
+    .sheet { width: min(1180px, 90%); margin: auto }
+    .top, .brand, nav, footer, .cap, .total, .controls { display: flex; align-items: center }
+    .top, footer, .cap, .total, .controls { justify-content: space-between }
+    .top { gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line) }
+    .brand { gap: .55em; font-weight: 700; letter-spacing: -.025em }
+    .brand svg { width: 32px }
+    .brand span { color: var(--dim); font-weight: 400 }
+    nav { gap: 10px clamp(13px, 2vw, 28px); font-size: .95rem; flex-wrap:wrap }
+    .brand { white-space:nowrap }
+    .readout {border-top:1px solid var(--line); display:grid; grid-template-columns: 1.18fr 1fr; gap:7%; align-items:start; padding:clamp(34px,5vw,68px) 0}
+    .readout section {padding:0; min-width:0}
+    .story-title {font:italic 600 clamp(2.4rem,4vw,3.8rem)/1 Georgia,serif; letter-spacing:-.043em; margin:.48em 0}
+    .fiction {font: 1.185rem/1.53 Georgia, "Liberation Serif", serif; max-width:55ch; color:#f6efdb}
+    .fiction p + p {margin-top:.7em}
+    .fiction .speech p {margin:0; padding-left:1.04em; text-indent:-1.04em}
+    .fiction .speech {margin:1em 0}
+    .cheer {container-type:inline-size}
+    .cheer-card {margin-top:24px;padding:7cqw;background:var(--hot);color:#1d1c19}
+    .cheer-card .cap {font-size:4cqw;font-weight:bold}
+    .cheer-card .wordmark::before {background:var(--ink)}
+    .cheer-card .verse {font-weight:750;line-height:1.17;letter-spacing:-.052em;font-size:7.3cqw;margin:8cqw 0 6cqw}
+    .cheer-card .verse strong {color:#fff5da}
+    .cheer-card svg {margin-top:2cqw}
+    @media (max-width:970px) {.top {flex-direction:column;align-items:flex-start} nav {width:100%;justify-content:space-between}}
+    @media (max-width:800px) {.readout {grid-template-columns:1fr;gap:40px}.fiction {max-width:65ch}.cheer {width:min(100%,520px);justify-self:center}}
+    @media (max-width:650px) {header nav{display:grid;grid-template-columns:1.22fr .77fr .98fr;gap:10px 16px} .brand span {font-size:.84em} .fiction{font-size:1.12rem}}
+    @media (max-width:390px) {header .brand{white-space:normal;flex-wrap:wrap}header .brand span{display:none}}
+    .hero { display: grid; grid-template-columns: 41% 59%; align-items: center; padding: 4% 0 5% }
+    .mono { font: 700 .78rem/1.35 var(--mono); letter-spacing: .05em; text-transform: uppercase }
+    .orange { color: var(--hot) }
+    h1 { font-size: clamp(4.5rem, 12vw, 10rem); line-height: 1; letter-spacing: -.09em; margin: .05em 0 .18em -.05em }
+    .brief { max-width: 39ch; font-size: clamp(1.05rem, 1.65vw, 1.35rem); color: var(--dim); line-height: 1.42; text-wrap: pretty }
+    .cycle { overflow: visible }
+    section { scroll-margin-block-start: 10px; padding: clamp(30px, 5vw, 68px) 0 }
+    .case, .pair, footer { border-top: 1px solid var(--line) }
+    .case { display: grid; grid-template-columns: 26% 1fr; gap: 5%; align-items: start }
+    h2 { font-size: clamp(1.9rem, 3.2vw, 2.85rem); line-height: 1; letter-spacing: -.055em; margin: .45em 0 }
+    .lead p:last-child { color: var(--dim); max-width: 40ch; line-height: 1.55 }
+    .slide-box, .poster-box { container-type: inline-size }
+    .slide, .service, .post { background: var(--paper); color: var(--ink) }
+    .slide { aspect-ratio: 16/9; padding: 4cqw 5cqw; display: flex; flex-direction: column; justify-content: space-between }
+    .slide .cap { font-size: 2.5cqw; font-weight: 700 }
+    .wordmark { font-weight: 900; font-style: italic; line-height: 1; letter-spacing: -.065em; text-transform: uppercase }
+    .wordmark::before { content: ''; display: inline-block; width: .32em; height: .7em; background: var(--hot); transform: skew(-20deg); margin-right: .18em }
+    .slide h3 { font-size: 6.8cqw; letter-spacing: -.062em; line-height: 1 }
+    .details { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0 }
+    .details li { font-size: 2.95cqw; line-height: 1.1; font-weight: 700; letter-spacing: -.035em }
+    .details li + li { padding-left: 3.5cqw; border-left: 1px solid var(--rule) }
+    .details svg { width: 9.5cqw; margin-bottom: 1.3cqw }
+    .slide-bottom { border-top: 1px solid var(--ink); padding-top: 1.6cqw; display: flex; gap: 3cqw; align-items: center; font-size: 2.65cqw }
+    .slide-bottom strong { background: var(--hot); color: #141412; padding: .5cqw 2cqw; line-height: 1.15; font-size: 4.2cqw; letter-spacing: -.05em }
+    .service { padding: clamp(20px,4vw,48px) }
+    .service h3 { font-size: clamp(1.7rem,3vw,2.4rem); line-height: 1.03; letter-spacing: -.05em }
+    fieldset { border: none; padding: 0; min-width: 0; margin-top: 16px }
+    .choice { display: grid; align-items: center; grid-template-columns: auto 1fr auto; gap: 16px; padding: 16px 0; font-size: clamp(1rem, 1.65vw, 1.25rem); cursor: pointer; border-bottom: 1px solid var(--rule); line-height: 1.2 }
+    .choice:hover { background: #e9ddc9 }
+    .choice input { appearance: none; margin: 0; width: 25px; aspect-ratio: 1; border: 2px solid currentColor; color: var(--ink); position: relative; border-radius: 4px }
+    .choice input:checked { background: var(--ink) }
+    .choice input:checked::after { content: ""; position: absolute; width: 6px; height: 12px; top: 1px; left: 7px; transform: rotate(45deg); border: solid var(--paper); border-width: 0 3px 3px 0 }
+    .choice b, output { font-variant-numeric: tabular-nums; white-space: nowrap }
+    .total { margin: 24px 0; gap: 12px }
+    .total b { font-size: clamp(1.3rem, 2vw, 1.6rem); letter-spacing: -.035em }
+    small { display: block; font-size: .9rem; line-height: 1.35; color: #615e53 }
+    output { font-size: clamp(2.4rem, 6vw, 4.4rem); font-weight: bold; line-height: 1; letter-spacing: -.07em }
+    .controls { flex-wrap: wrap; gap: 12px }
+    button { color: var(--ink); background: transparent; padding: .82em 1.1em; border: 1px solid currentColor; border-radius: 4px; font-weight: 700; line-height: 1.15 }
+    button:first-child { background: var(--hot); color: #191915; border-color: var(--hot) }
+    button:hover { color: var(--paper); background: var(--ink); border-color: var(--ink) }
+    button:focus-visible { outline-color: var(--ink) }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5% }
+    .pair .lead { margin-bottom: 28px }
+    .poster { aspect-ratio: 4 / 5; padding: 6cqw; background: var(--hot); color: #1d1c19; position: relative; overflow: hidden }
+    .poster .cap { font-size: 3.4cqw; letter-spacing: -.025em; font-weight: 700 }
+    .poster .wordmark { font-size: 5cqw }
+    .poster .wordmark::before { background: currentColor }
+    .poster h3 { position: relative; z-index: 1; font-size: 19cqw; font-weight: 900; line-height: .87; letter-spacing: -.085em; margin: .35em 0 0 -.03em }
+    .poster h3 i { margin-left: .4em }
+    .poster svg { position: absolute; bottom: -42%; left: -23%; width: 119% }
+    .stamp { position: absolute; bottom: 7cqw; right: 6cqw; width: 32cqw; aspect-ratio: 1; border-radius: 50%; display: grid; align-content: center; justify-items: center; background: var(--paper); transform: rotate(-12deg); font-weight: 700; text-align: center; line-height: 1; font-size: 3.5cqw }
+    .stamp strong { font-size: 10cqw; letter-spacing: -.08em; margin-bottom: 1cqw }
+    .post { padding: clamp(24px, 4vw, 52px); font-size: clamp(1rem, 1.6vw, 1.28rem); line-height: 1.48 }
+    .post .wordmark { font-size: 1.15em }
+    .post h3 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1; letter-spacing: -.055em; margin: 1em 0 .65em; text-wrap: balance }
+    .post p + p { margin-top: .9em }
+    .post a { display: inline-block; border-bottom: 3px solid var(--hot); margin-top: 1.6em; font-weight: 700; letter-spacing: -.03em }
+    .post a:hover, .post a:focus-visible { color: #9c290f }
+    footer { padding: 30px 0 50px; color: var(--dim); gap: 24px; font-size: .925rem }
+    footer a { white-space: nowrap }
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; padding: 42px 0 24px }
+      .hero h1 { font-size: min(25vw, 8rem) }
+      .brief { max-width: none }
+      .cycle { width: min(100%,520px); margin: 8px auto 0 }
+      .case, .pair { grid-template-columns: 100%; gap: 0 }
+      .lead { margin-bottom: 24px }
+      .lead p:last-child { max-width: 56ch }
+      #copy { border-top: 1px solid var(--line) }
+      .poster-box { max-width: 510px; margin: auto }
+    }
+    @media (max-width: 650px) {
+      .top { align-items: start; flex-direction: column; gap: 16px }
+      nav { width: 100%; justify-content: space-between; font-size: .86rem; gap: 5px }
+      .brand { font-size: .96rem }
+      .choice { gap: 10px }
+      .controls { font-size: .9rem }
+      .controls button { padding: .9em .7em }
+      footer { flex-direction: column; align-items: start }
+    }
+    @media (forced-colors: active) {
+      .choice input { appearance: auto }
+      .choice input:checked::after { display: none }
+    }
+
+    #stats .nk-panel {
+      container-type:inline-size; min-width:0; color-scheme:light; color:var(--ink);
+      background:var(--paper); padding:clamp(16px,2.4vw,36px);
+      font-variant-numeric:tabular-nums; --nk-muted:#625f52;
+    }
+    #stats .nk-toolbar,#stats .nk-pickers,#stats .nk-head,#stats .nk-focus {
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap
+    }
+    #stats .nk-toolbar {justify-content:space-between;gap:14px}
+    #stats .wordmark {font-size:1.35rem}
+    #stats .nk-pickers {gap:8px; max-width:100%}
+    #stats select {font:600 .92rem/1.25 Arial,sans-serif; color:var(--ink); background:transparent; padding:9px 5px 9px 10px; border:1px solid #827d6d; border-radius:4px; cursor:pointer; max-width:100%}
+    #stats select:hover {background:#e9ddc9}
+    #stats .nk-kpis {display:grid; grid-template-columns:1.2fr 1fr 1fr; margin:22px 0; padding:19px 0; border-block:1px solid var(--rule)}
+    #stats .nk-kpis>div+div {border-left:1px solid var(--rule); padding-left:clamp(8px,3cqw,26px)}
+    #stats .nk-kpis span {display:block; font-size:clamp(.78rem,2.2cqw,1rem); color:var(--nk-muted)}
+    #stats .nk-kpis b {display:block; white-space:nowrap; margin:5px 0; font-size:clamp(1.35rem,6.1cqw,3rem); letter-spacing:-.06em; line-height:1}
+    #stats .nk-detail {display:grid;grid-template-columns:1.62fr 1fr;gap:4cqw; align-items:stretch}
+    #stats .nk-head {justify-content:space-between;gap:4px}
+    #stats .nk-head h3,#stats .nk-day {font-size:1.08rem; line-height:1.2; letter-spacing:-.035em; font-weight:700}
+    #stats .nk-bars {height:203px; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:clamp(3px,1.3cqw,11px); margin-top:12px; position:relative; isolation:isolate}
+    #stats .nk-bars::before {content:''; position:absolute; inset:24px 0 42px; z-index:-1; background:repeating-linear-gradient(to top,var(--rule) 0 1px,transparent 1px 33.333%); border-top:1px solid var(--rule)}
+    #stats .nk-bar {display:flex;flex-direction:column;justify-content:flex-end;align-items:center; gap:0; border:none; border-radius:0; padding:0; min-width:0; color:var(--ink); background:none; outline-offset:2px; font-size:clamp(.73rem,2.1cqw,.9rem)}
+    #stats .nk-bar strong {line-height:24px; font-weight:700; letter-spacing:-.03em}
+    #stats .nk-fill {height:calc(var(--part)*137px); width:83%; background:var(--ink)}
+    #stats .nk-bar[aria-pressed="true"] .nk-fill {background:var(--hot)}
+    #stats .nk-bar[aria-pressed="true"] strong {color:#962a0e}
+    #stats .nk-bar:hover .nk-fill {background:repeating-linear-gradient(130deg,var(--hot) 0 5px,#be3718 5px 7px)}
+    #stats .nk-date {display:flex;flex-direction:column;align-items:center; justify-content:center; height:42px; padding-top:4px; font-weight:400; line-height:1.25}
+    #stats .nk-bar[aria-pressed="true"] .nk-date {font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:2px}
+    #stats .nk-note {font-size:.83rem;color:var(--nk-muted);margin-top:8px;line-height:1.38}
+    #stats .nk-items {border-left:1px solid var(--rule); padding-left:3cqw}
+    #stats .nk-focus {flex-wrap:nowrap; gap:12px}
+    #stats .nk-wheel {width:clamp(52px,8cqw,72px);flex:none}
+    #stats .nk-day {margin-bottom:3px}
+    #stats .nk-items small {font-size:.84rem; line-height:1.3}
+    #stats table {border-collapse:collapse; width:100%;margin-top:10px; font-size:clamp(.8rem,2cqw,.93rem); line-height:1.25}
+    #stats th,#stats td {font-weight:400;text-align:right;padding:6px 0 6px 6px; white-space:nowrap}
+    #stats tr>:first-child {text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere}
+    #stats tbody tr {border-top:1px solid var(--rule)}
+    #stats thead th {color:var(--nk-muted);font-size:.78rem}
+    #stats tfoot th,#stats tfoot td {border-top:1px solid var(--ink);font-weight:700}
+    @container (max-width:660px) {
+      #stats .nk-detail {grid-template-columns:100%;gap:19px}
+      #stats .nk-items {border-left:0; padding:16px 0 0; border-top:1px solid var(--rule)}
+      #stats table {font-size:.9rem}
+      #stats .nk-focus {gap:14px}
+      #stats .nk-toolbar {align-items:start}
+    }
+    @container (max-width:455px) {
+      #stats .nk-pickers {display:grid;width:100%;grid-template-columns:1fr 1fr}
+      #stats select {min-width:0;width:100%;font-size:.83rem;padding:10px 0 10px 4px}
+      #stats .nk-kpis {margin:16px 0;padding:14px 0;grid-template-columns:1.15fr .9fr 1fr}
+      #stats .nk-kpis span {font-size:clamp(.7rem,3.8cqw,.84rem)}
+    }
+    @container (max-width:305px) {
+      #stats .nk-pickers {grid-template-columns:1fr}
+      #stats .nk-kpis b {font-size:7.3cqw}
+      #stats .nk-kpis>div+div {padding-left:5px}
+    }
+    @media (prefers-reduced-motion:no-preference) {#stats .nk-fill {transition:height .25s ease}}
+    @media (forced-colors:active) {#stats .nk-fill {background:CanvasText;forced-color-adjust:none} #stats .nk-bar[aria-pressed="true"] .nk-fill {background:Highlight}}
+
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header class="top" id="start">
+      <a class="brand" href="#start">
+        <svg viewBox="0 0 40 36" aria-hidden="true">
+          <path fill="#ff5734" d="M1 3 19 14Q23-1 35 6L40 10 34 12Q33 28 17 29L5 35 10 23Z"/>
+          <path fill="#f7f0dd" d="M4 10 26 19Q15 26 10 22Z"/>
+          <circle cx="29" cy="8" r="1.7" fill="#22221f"/>
+        </svg>
+        Варвара Синицына <span>/ Учебный проект</span>
+      </a>
+      <nav aria-label="Примеры работ">
+        <a href="#slides">Презентация</a>
+        <a href="#web">Веб</a>
+        <a href="#design">Графика</a>
+        <a href="#copy">Текст</a>
+        <a href="#stats">Дашборд</a>
+        <a href="#story">Велоклуб</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero">
+        <div>
+          <p class="mono orange">Городская веломастерская</p>
+          <h1>Накат</h1>
+          <p class="brief">Весенний сезон в веломастерской. Для клиентов я сделала калькулятор ремонта, для мастеров собрала дашборд, а для клуба написала рассказ и кричалку.</p>
+        </div>
+        <svg class="cycle" viewBox="0 0 690 390" role="img" aria-label="Городской велосипед на фоне оранжевого солнца">
+          <defs>
+            <path id="spokes" d="M-9-112 9 112M-112-9 112 9M-81-78 81 78M-78 81 78-81"/>
+            <g id="wheel">
+              <circle r="112" fill="none" stroke="#181815" stroke-width="16"/>
+              <circle r="104" fill="none" stroke="currentColor" stroke-width="3"/>
+              <g stroke="currentColor" stroke-width="1" opacity=".8" fill="none">
+                <use href="#spokes"/>
+                <use href="#spokes" transform="rotate(15)"/>
+                <use href="#spokes" transform="rotate(30)"/>
+              </g>
+              <circle r="8" fill="currentColor" stroke="#181815" stroke-width="4"/>
+            </g>
+          </defs>
+          <circle cx="396" cy="190" r="180" fill="#ff5734"/>
+          <g fill="none" stroke="#f7f0dd" stroke-linecap="round">
+            <path stroke-width="2" d="M21 361H665M42 145H92M14 163H74M39 180H63"/>
+            <path stroke-width="3" d="M582 88V124M564 106H600M170 58V78M160 68H180"/>
+          </g>
+          <use href="#wheel" x="170" y="240"/>
+          <use href="#wheel" x="534" y="240"/>
+          <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M170 240 277 105 475 110 493 155 333 258Z M277 105 333 258 M493 155 534 240 M475 110 461 75 493 61" stroke="#f7f0dd" stroke-width="10"/>
+            <path d="M277 105 261 65M456 61H502Q532 64 515 87L500 92" stroke="#181815" stroke-width="9"/>
+            <path d="M222 51Q236 47 261 53L300 57Q303 68 272 66L244 72Q219 73 222 51" fill="#181815"/>
+            <path d="M167 230 333 234A24 24 0 0 1 331 282L166 250A10 10 0 0 1 167 230Z" stroke="#181815" stroke-width="3"/>
+            <circle cx="333" cy="258" r="25" fill="#181815" stroke="#f7f0dd" stroke-width="3"/>
+            <path d="M310 229 356 287M300 229H320M346 287H366" stroke="#f7f0dd" stroke-width="5"/>
+            <circle cx="333" cy="258" r="4" fill="#ff5734"/>
+          </g>
+        </svg>
+      </div>
+      <section id="slides" class="case">
+        <div class="lead">
+          <p class="mono orange">01 / Презентация</p>
+          <h2>Один слайд</h2>
+          <p>На экране у стойки приёма сразу видны три работы и общая цена.</p>
+        </div>
+        <div class="slide-box">
+          <figure class="slide" aria-label="Слайд в формате 16 к 9">
+            <div class="cap">
+              <span class="wordmark">Накат</span>
+              <span>Весеннее обслуживание</span>
+            </div>
+            <h3>Готовим велосипед к сезону</h3>
+            <ul class="details">
+              <li>
+                <svg viewBox="0 0 72 56" aria-hidden="true">
+                  <circle cx="27" cy="28" r="24" fill="#ff5734"/>
+                  <g stroke="#22221f" stroke-width="3.5" fill="none">
+                    <rect x="4" y="11" width="47" height="22" rx="11" transform="rotate(26 27 22)"/>
+                    <rect x="23" y="23" width="47" height="22" rx="11" transform="rotate(26 46 34)"/>
+                    <path d="M32 25 42 30" stroke-linecap="round"/>
+                  </g>
+                </svg>
+                Чистим и<br>смазываем цепь
+              </li>
+              <li>
+                <svg viewBox="0 0 72 56" aria-hidden="true">
+                  <circle cx="37" cy="28" r="24" fill="#ff5734"/>
+                  <g stroke="#22221f" stroke-width="4" stroke-linecap="round" fill="none">
+                    <path d="M7 49V32Q7 9 36 9T65 32V49M36 9V2M30 29V53M42 29V53"/>
+                    <path stroke-width="9" d="M16 33V47M56 33V47"/>
+                  </g>
+                </svg>
+                Настраиваем<br>тормоза
+              </li>
+              <li>
+                <svg viewBox="0 0 72 56" aria-hidden="true">
+                  <circle cx="47" cy="28" r="24" fill="#ff5734"/>
+                  <g stroke="#22221f" fill="none" stroke-width="4">
+                    <circle cx="27" cy="28" r="23" stroke-dasharray="6 3.63" stroke-width="8"/>
+                    <circle cx="27" cy="28" r="20"/>
+                    <circle cx="27" cy="28" r="10"/>
+                    <circle cx="27" cy="28" r="1.5"/>
+                  </g>
+                </svg>
+                Регулируем<br>переключатели
+              </li>
+            </ul>
+            <div class="slide-bottom"><strong>45 €</strong><span>За все три работы. Запчасти оплачиваются отдельно.</span></div>
+          </figure>
+        </div>
+      </section>
+      <section id="web" class="case">
+        <div class="lead">
+          <p class="mono orange">02 / Веб</p>
+          <h2>Калькулятор</h2>
+          <p>Выберите нужные работы. Цена обновится сразу. Все цены в примере условные.</p>
+        </div>
+        <form id="cost" class="service">
+          <h3 id="cost-title">Что нужно сделать?</h3>
+          <fieldset aria-labelledby="cost-title">
+            <label class="choice"><input type="checkbox" value="12" checked><span>Чистка и смазка цепи</span><b>12 €</b></label>
+            <label class="choice"><input type="checkbox" value="18" checked><span>Настройка тормозов</span><b>18 €</b></label>
+            <label class="choice"><input type="checkbox" value="15" checked><span>Регулировка переключателей</span><b>15 €</b></label>
+            <label class="choice"><input type="checkbox" value="10"><span>Замена одной камеры</span><b>10 €</b></label>
+          </fieldset>
+          <div class="total">
+            <div><b id="summary">Итого за работу</b><small>Без стоимости запчастей</small></div>
+            <output id="amount" aria-labelledby="summary" aria-live="polite">45 €</output>
+          </div>
+          <div class="controls">
+            <button type="button" id="spring">Весенний набор</button>
+            <button type="button" id="clear">Снять всё</button>
+          </div>
+          <noscript>Для расчёта включите JavaScript в браузере.</noscript>
+        </form>
+      </section>
+      <div class="pair">
+        <section id="design">
+          <div class="lead">
+            <p class="mono orange">03 / Графика</p>
+            <h2>Плакат в витрину</h2>
+          </div>
+          <div class="poster-box">
+            <figure class="poster">
+              <div class="cap"><span class="wordmark">Накат</span><span>Веломастерская</span></div>
+              <h3>Пора<br><i>катить!</i></h3>
+              <svg viewBox="-130 -130 260 260" aria-hidden="true">
+                <circle r="99" fill="#f7f0dd"/>
+                <use href="#wheel" color="#1d1c19"/>
+                <circle r="113" fill="none" stroke="#f7f0dd" stroke-width="1" stroke-dasharray="2 3"/>
+                <circle r="103" fill="none" stroke="#f7f0dd" stroke-width="2"/>
+                <path d="M0 0 49-126" stroke="#1d1c19" stroke-width="14" stroke-linecap="round"/>
+                <path d="M0 0 49-126" stroke="#ff5734" stroke-width="9" stroke-linecap="round"/>
+                <circle r="6" fill="#f7f0dd" stroke="#1d1c19" stroke-width="3"/>
+                <path d="M-57-108A122 122 0 0 1 58-108M-108-65A126 126 0 0 1 -76-101" stroke="#1d1c19" fill="none" stroke-width="1.2"/>
+              </svg>
+              <div class="stamp"><strong>45 €</strong>Весенний<br>набор работ</div>
+            </figure>
+          </div>
+        </section>
+        <section id="copy">
+          <div class="lead">
+            <p class="mono orange">04 / Текст</p>
+            <h2>Пост для соцсетей</h2>
+          </div>
+          <article class="post">
+            <span class="wordmark">Накат</span>
+            <h3>Первый выезд после зимы звучит как «хрусь»?</h3>
+            <p>До набережной пять минут. До первого скрипа цепи — пара оборотов педалей. Давайте вернём в поездку звуки реки и шелест шин.</p>
+            <p>Привозите велосипед в «Накат». За 45 € почистим и смажем цепь, настроим тормоза и отрегулируем переключатели. Если понадобятся запчасти, сначала обсудим цену с вами.</p>
+            <p>Всё в порядке, только цепь заскрипела? Начнём с неё. Чистка и смазка стоят 12 €.</p>
+            <a href="#web">Посчитать свой ремонт ↑</a>
+          </article>
+        </section>
+      </div>
+      <section id="stats" class="case" aria-labelledby="nk-title">
+
+  <div class="lead">
+    <p class="mono orange">05 / Аналитика</p>
+    <h2 id="nk-title">Дашборд мастерской</h2>
+    <p>Какие работы принесли больше денег в субботу? Выберите неделю и услугу, затем нажмите на нужный день.</p>
+  </div>
+  <div class="nk-panel">
+    <div class="nk-toolbar">
+      <span class="wordmark">Накат</span>
+      <div class="nk-pickers">
+        <select aria-label="Неделя апреля 2026 года" id="nk-week">
+          <option value="0">6–12 апреля</option>
+          <option value="1">13–19 апреля</option>
+          <option value="2" selected>20–26 апреля</option>
+        </select>
+        <select aria-label="Услуга мастерской" id="nk-service">
+          <option value="all">Все услуги</option>
+          <option value="0">Весенний набор</option>
+          <option value="1">Цепь</option>
+          <option value="2">Тормоза</option>
+          <option value="3">Переключатели</option>
+          <option value="4">Камера</option>
+        </select>
+      </div>
+    </div>
+    <div class="nk-kpis" aria-live="polite" aria-atomic="true">
+      <div><span>Выручка</span><b id="nk-sum"></b></div>
+      <div><span>Заказов</span><b id="nk-count"></b></div>
+      <div><span>Средний чек</span><b id="nk-mean"></b></div>
+    </div>
+    <div class="nk-detail">
+      <div>
+        <div class="nk-head"><h3 id="nk-graph-label">Выручка по дням, €</h3></div>
+        <div class="nk-bars" id="nk-bars" role="group" aria-labelledby="nk-graph-label"></div>
+      </div>
+      <div class="nk-items" aria-live="polite" aria-atomic="true">
+        <div class="nk-focus">
+          <svg class="nk-wheel" viewBox="0 0 72 72" aria-hidden="true">
+            <g stroke="currentColor" fill="none">
+              <circle cx="36" cy="36" r="32" stroke-width="7"/>
+              <circle cx="36" cy="36" r="26.5"/>
+              <path d="M36 9V63M9 36H63M17 17L55 55M55 17L17 55M26 11L46 61M46 11L26 61M11 26L61 46M11 46L61 26" stroke-width=".8"/>
+              <circle id="nk-arc" cx="36" cy="36" r="32" pathLength="100" stroke="var(--hot)" stroke-width="7" transform="rotate(-90 36 36)"/>
+              <circle cx="36" cy="36" r="5" stroke-width="3" fill="var(--hot)"/>
+            </g>
+          </svg>
+          <div><h3 class="nk-day" id="nk-day"></h3><small id="nk-share"></small></div>
+        </div>
+        <table aria-labelledby="nk-day">
+          <thead><tr><th scope="col">Услуга</th><th scope="col">Шт.</th><th scope="col">Сумма</th></tr></thead>
+          <tbody id="nk-rows"></tbody>
+          <tfoot><tr><th scope="row">Итого</th><td id="nk-day-count"></td><td id="nk-day-sum"></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <p class="nk-note">Учебные данные за апрель 2026 года. В каждом заказе одна услуга или весенний набор. Цены без запчастей.</p>
+    <noscript>Включите JavaScript для просмотра графика.</noscript>
+  </div>
+  <script>
+    (() => {
+      const byId = name => document.getElementById('nk-' + name);
+      const week = byId('week'), filter = byId('service');
+      const prices = [45, 12, 18, 15, 10];
+      const names = ['Весенний набор', 'Цепь', 'Тормоза', 'Переключатели', 'Камера'];
+      const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+      const money = n => Math.round(n).toLocaleString('ru-RU') + ' €';
+      const counts = [
+        [[1,2,1,1,0],[2,1,2,0,2],[1,1,1,2,1],[1,2,1,1,2],[2,3,2,1,1],[4,2,3,1,2],[2,1,2,1,3]],
+        [[2,1,1,2,1],[1,1,1,2,1],[3,2,1,1,1],[2,2,1,1,2],[3,2,3,2,3],[3,3,2,1,2],[4,2,3,3,2]],
+        [[2,1,2,1,2],[3,2,1,2,2],[1,2,1,0,3],[4,2,2,2,1],[3,2,3,2,3],[5,4,3,1,4],[3,3,2,1,3]]
+      ];
+      let selected = 5, daily, total, services;
+      const bars = days.map((name, i) => {
+        const bar = document.createElement('button');
+        bar.type = 'button';
+        bar.className = 'nk-bar';
+        bar.innerHTML = '<strong></strong><span class="nk-fill"></span><span class="nk-date"><span>' + name + '</span><b></b></span>';
+        bar.addEventListener('click', () => selectDay(i));
+        bar.addEventListener('keydown', event => {
+          if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+          event.preventDefault();
+          const target = (i + (event.key === 'ArrowLeft' ? 6 : 1)) % 7;
+          bars[target].focus();
+          selectDay(target);
+        });
+        byId('bars').append(bar);
+        return bar;
+      });
+      function selectDay(i) {
+        selected = i;
+        bars.forEach((bar, k) => bar.setAttribute('aria-pressed', String(i === k)));
+        const day = daily[i];
+        const part = total ? 100 * day.sales / total : 0;
+        byId('day').textContent = day.date + ' апреля, ' + days[i].toLowerCase();
+        byId('arc').setAttribute('stroke-dasharray', part + ' 100');
+        byId('share').textContent = Math.round(part) + '% выручки за неделю';
+        byId('rows').innerHTML = services.map(k =>
+          '<tr><th scope="row">' + names[k] + '</th><td>' + day.jobs[k] + '</td><td>' + money(prices[k] * day.jobs[k]) + '</td></tr>'
+        ).join('');
+        byId('day-count').textContent = day.units;
+        byId('day-sum').textContent = money(day.sales);
+      }
+      function update() {
+        const w = Number(week.value);
+        services = filter.value === 'all' ? [0,1,2,3,4] : [Number(filter.value)];
+        daily = counts[w].map((jobs, i) => ({
+          jobs, date: 6 + 7*w + i,
+          sales: services.reduce((s,k) => s + prices[k]*jobs[k], 0),
+          units: services.reduce((s,k) => s + jobs[k], 0)
+        }));
+        total = daily.reduce((s,d) => s + d.sales, 0);
+        const units = daily.reduce((s,d) => s + d.units, 0);
+        const max = Math.max(1, ...daily.map(d => d.sales));
+        byId('sum').textContent = money(total);
+        byId('count').textContent = units;
+        byId('mean').textContent = units ? money(total / units) : '—';
+        bars.forEach((bar,i) => {
+          const day = daily[i];
+          bar.setAttribute('aria-label', days[i] + ', ' + day.date + ' апреля, ' + money(day.sales));
+          bar.querySelector('strong').textContent = day.sales;
+          bar.querySelector('b').textContent = day.date;
+          bar.style.setProperty('--part', day.sales / max);
+        });
+        selectDay(selected);
+      }
+      week.addEventListener('change', update);
+      filter.addEventListener('change', update);
+      window.addEventListener('pageshow', update);
+      update();
+    })();
+  </script>
+</section>
+      <div class="readout">
+        <section id="story" aria-labelledby="storytitle">
+          <p class="mono orange">06 / Фантастика для клубного журнала</p>
+          <h2 class="story-title" id="storytitle">За багажник</h2>
+          <article class="fiction">
+            <p>На десятом километре я обогнал самого себя.</p>
+            <p>Мне было восемь лет. Я ехал на синем "Школьнике" и изо всех сил старался не смотреть на переднее колесо. Папа бежал сзади, держал меня за багажник и обещал, что ни за что не отпустит.</p>
+            <p>Я съехал на обочину. Вдоль дорожки снова росли тополя, которые спилили, когда я учился в пятом классе. На месте заправки стояла будка с квасом.</p>
+            <p>Папа разжал пальцы. Мальчишка поехал дальше, а папа по инерции пробежал ещё шагов пять и остановился рядом со мной.</p>
+            <div class="speech">
+              <p>- Смотрите, едет! Вчера ещё боялся, а сегодня вон как. Далеко, думаете, уедет?</p>
+            </div>
+            <p>Я глянул на свой велокомпьютер. До конца нашего с ребятами путешествия оставалось сто двенадцать километров.</p>
+            <div class="speech">
+              <p>- До Владивостока, - сказал я.</p>
+              <p>- На этом?!</p>
+            </div>
+            <p>Мы оба расхохотались.</p>
+            <p>И тут я вспомнил, почему тогда обернулся и въехал в крапиву. За спиной у меня смеялись два человека. Оба папиным голосом.</p>
+          </article>
+        </section>
+        <section class="cheer" id="chant" aria-labelledby="chanttitle">
+          <p class="mono orange">07 / Велоклуб</p>
+          <h2 id="chanttitle">Кричалка на старте</h2>
+          <div class="cheer-card">
+            <div class="cap"><span class="wordmark">Накат</span><span>Зовём хором</span></div>
+            <p class="verse">Раз, два! Крутим в лад!<br>Три, четыре! <strong>Мы Накат!</strong><br>Если кто-нибудь отстал,<br>Объявляется привал!</p>
+            <svg viewBox="0 0 440 150" role="img" aria-label="Три велосипедиста едут вместе">
+              <defs>
+                <g id="nk-rider" stroke-linecap="round" stroke-linejoin="round">
+                  <g stroke="#22221f" fill="none" stroke-width="5">
+                    <circle cx="31" cy="97" r="28"/><circle cx="120" cy="97" r="28"/>
+                    <path d="M31 97 55 60 105 60 71 98H31M71 98 50 49M120 97 102 48H115M42 49H55"/>
+                  </g>
+                  <path d="M67 28 43 47 72 69 59 93" fill="none" stroke="#22221f" stroke-width="10"/>
+                  <path d="M54 43 83 63 77 91H86" fill="none" stroke="#f7f0dd" stroke-width="9"/>
+                  <path d="M42 39 71 14 82 29 54 51Z" fill="currentColor"/>
+                  <path d="M74 25 86 43 106 48" stroke="#22221f" stroke-width="7" fill="none"/>
+                  <circle cx="89" cy="14" r="10" fill="#22221f"/><path d="M78 11Q84 -7 104 8Z" fill="#f7f0dd"/>
+                </g>
+              </defs>
+              <path d="M0 138H440M2 32H27M15 22H37" stroke="#22221f" stroke-width="2"/>
+              <use href="#nk-rider" x="0" y="12" color="#f7f0dd"/>
+              <use href="#nk-rider" x="145" y="2" color="#22221f"/>
+              <use href="#nk-rider" x="290" y="12" color="#f7f0dd"/>
+            </svg>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <p>Варвара Синицына · Учебный проект с использованием ИИ. Данные и цены условные.</p>
+      <a href="#start">Наверх ↑</a>
+    </footer>
+  </div>
+  <script>
+    const form = document.getElementById('cost');
+    const services = [...form.querySelectorAll('input[type="checkbox"]')];
+    function calculate() {
+      const price = services.reduce((sum, item) => sum + (item.checked ? Number(item.value) : 0), 0);
+      document.getElementById('amount').value = price + ' €';
+    }
+    form.addEventListener('change', calculate);
+    document.getElementById('spring').addEventListener('click', () => {
+      form.reset();
+      calculate();
+    });
+    document.getElementById('clear').addEventListener('click', () => {
+      services.forEach(item => { item.checked = false; });
+      calculate();
+    });
+    window.addEventListener('pageshow', calculate);
+    calculate();
+  </script>
+</body>
+</html>
